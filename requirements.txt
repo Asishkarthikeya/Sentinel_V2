@@ -1,0 +1,11 @@
+fastapi==0.109.0
+uvicorn==0.27.0
+streamlit==1.31.0
+pandas==2.2.0
+langgraph==0.0.26
+langchain-google-genai==0.0.8
+yfinance==0.2.36
+plotly==5.18.0
+python-dotenv==1.0.1
+pydantic==2.5.3
+numpy==1.26.4

@@ -37,16 +37,28 @@ async def forecast(request: ForecastRequest):
     Main entry point for the AI Agent Crew.
     The Orchestrator Agent will be triggered here.
     """
-    # ---------------------------------------------------------
-    # TODO: Connect to src.agents.orchestrator here.
-    # We will pass the request.prompt, request.dataset_id,
-    # or request.ticker to the Orchestrator.
-    # For now, return a mock response to test the API & UI wiring.
-    # ---------------------------------------------------------
+    from src.agents.orchestrator import OrchestratorAgent
+    from src.core.llm_setup import get_llm
     
-    return ForecastResponse(
-        task=request.prompt,
-        status="success",
-        report="Mock Report: The orchestrator received the task. Agents are wired up.",
-        insights="The dataset looks good. Prediction complete."
-    )
+    try:
+        llm = get_llm()
+        orchestrator = OrchestratorAgent(llm=llm)
+        
+        result = orchestrator.run_pipeline(
+            prompt=request.prompt,
+            dataset_id=request.dataset_id,
+            ticker=request.ticker
+        )
+        
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
+            
+        return ForecastResponse(
+            task=result.get("task", request.prompt),
+            status=result.get("status", "success"),
+            report=result.get("report", "No report generated."),
+            insights=result.get("insights", "No insights generated."),
+            charts_data=result.get("charts_data", [])
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
